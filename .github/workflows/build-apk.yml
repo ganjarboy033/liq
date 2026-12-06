@@ -1,0 +1,95 @@
+name: Build Nexora Cloud Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Configure Android SDK (Platform 35)
+        run: |
+          SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          SDKMGR="$(find "$SDK_DIR/cmdline-tools" -name sdkmanager -type f | head -n 1)"
+          if [ -z "$SDKMGR" ]; then
+            echo "sdkmanager not found in $SDK_DIR"
+            exit 1
+          fi
+          yes | "$SDKMGR" --licenses > /dev/null 2>&1 || true
+          "$SDKMGR" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Fetch Prebuilt TDLib Binaries (classes3.jar & libtdjni.so)
+        run: |
+          mkdir -p android/app/libs android/app/src/main/jniLibs/arm64-v8a
+          curl -fSL "https://raw.githubusercontent.com/ganjarboy033/lib/main/classes3.jar" -o android/app/libs/classes3.jar
+          curl -fSL "https://raw.githubusercontent.com/ganjarboy033/lib/main/libtdjni.so" -o android/app/src/main/jniLibs/arm64-v8a/libtdjni.so
+          ls -lh android/app/libs/ android/app/src/main/jniLibs/arm64-v8a/
+
+      - name: Install Web Dependencies & Build Compact Web Bundle
+        run: |
+          npm ci
+          npm run build
+          rm -rf dist/assets/aistudio
+
+      - name: Sync Web Bundle into Native Android Project
+        run: |
+          npx cap sync android
+
+      - name: Build Signed Real TDLib Release APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Collect & Show APK Size
+        run: |
+          mkdir -p apk-output
+          APK_FILE="$(find android/app/build/outputs/apk/release -name '*.apk' | head -n 1)"
+          if [ -z "$APK_FILE" ]; then
+            echo "No APK produced!"
+            exit 1
+          fi
+          cp "$APK_FILE" apk-output/nexora-cloud.apk
+          ls -lh apk-output/
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexora-cloud-apk
+          path: apk-output/nexora-cloud.apk
+          retention-days: 30
+
+      - name: Publish APK to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v5.2.0-apk
+          name: Nexora Cloud APK (v5.2.0 Real Native TDLib)
+          body: |
+            Real native Android APK build with prebuilt TDLib (classes3.jar + libtdjni.so arm64-v8a), Android MediaStore scanner, StatFs storage inspector, and direct multi-cloud HTTP streaming.
+          files: apk-output/nexora-cloud.apk
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

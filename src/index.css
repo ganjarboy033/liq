@@ -1,0 +1,378 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --nx-bg: #faf8fe;
+  --nx-surface: #ffffff;
+  --nx-surface-variant: #f2eef9;
+  --nx-surface-dynamic: rgba(255, 255, 255, 0.94);
+  --nx-surface-variant-dynamic: rgba(242, 238, 249, 0.88);
+  --nx-glass: rgba(250, 248, 254, 0.82);
+  --nx-text: #181523;
+  --nx-muted: #655f78;
+  --nx-border: rgba(124, 77, 255, 0.14);
+  --nx-primary: #7c4dff;
+  --nx-primary-container: #ede7ff;
+  --nx-on-primary-container: #381e72;
+  --nx-success: #0d9488;
+  --nx-warning: #d97706;
+  --nx-danger: #dc2626;
+  --nx-danger-bg: #fef2f2;
+  --nx-card-radius: 28px;
+  --nx-card-inner-radius: 6px;
+  --nx-stack-gap: 3px;
+  --nx-base-font-size: 15.5px;
+  --nx-mesh-1: #ffffff;
+  --nx-mesh-2: #9fb2d4;
+  --nx-mesh-3: #d8c9e6;
+  --nx-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --nx-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --nx-ease-emph: cubic-bezier(0.2, 0, 0, 1);
+  --nx-sheen: rgba(255, 255, 255, 0.55);
+  --nx-edge: rgba(255, 255, 255, 0.7);
+  --nx-shadow: 0 10px 30px -12px rgba(30, 40, 80, 0.28);
+}
+
+.dark {
+  --nx-bg: #110f18;
+  --nx-surface: #1b1826;
+  --nx-surface-variant: #252134;
+  --nx-surface-dynamic: rgba(27, 24, 38, 0.92);
+  --nx-surface-variant-dynamic: rgba(37, 33, 52, 0.86);
+  --nx-glass: rgba(27, 24, 38, 0.82);
+  --nx-text: #f5f3ff;
+  --nx-muted: #a9a1c2;
+  --nx-border: rgba(157, 123, 255, 0.18);
+  --nx-primary: #9d7bff;
+  --nx-primary-container: #34255c;
+  --nx-on-primary-container: #ede7ff;
+  --nx-success: #2dd4bf;
+  --nx-warning: #fbbf24;
+  --nx-danger: #f87171;
+  --nx-danger-bg: rgba(220, 38, 38, 0.16);
+  --nx-sheen: rgba(255, 255, 255, 0.10);
+  --nx-edge: rgba(255, 255, 255, 0.16);
+  --nx-shadow: 0 14px 34px -14px rgba(0, 0, 0, 0.6);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-size: var(--nx-base-font-size);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: var(--nx-bg);
+  color: var(--nx-text);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 500ms ease, color 300ms ease;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* ============================================================
+   LIQUID GLASS SURFACES
+   Kartu kaca: blur + saturasi, highlight tepi, kilau diagonal.
+   ============================================================ */
+.nx-expressive-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nx-stack-gap);
+}
+
+.nx-expressive-card,
+.nx-expressive-item {
+  position: relative;
+  background-color: var(--nx-surface-dynamic);
+  background-image: linear-gradient(
+    135deg,
+    var(--nx-sheen) 0%,
+    rgba(255, 255, 255, 0) 38%,
+    rgba(255, 255, 255, 0) 62%,
+    var(--nx-sheen) 100%
+  );
+  border: 1px solid var(--nx-border);
+  box-shadow: inset 0 1px 0 var(--nx-edge), inset 0 -1px 0 rgba(255, 255, 255, 0.06), var(--nx-shadow);
+  backdrop-filter: blur(22px) saturate(1.6);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  transition:
+    transform 260ms var(--nx-ease-out),
+    box-shadow 260ms var(--nx-ease-out),
+    border-color 200ms ease,
+    background-color 300ms ease;
+}
+
+.nx-expressive-card {
+  border-radius: var(--nx-card-radius);
+}
+
+.nx-expressive-item {
+  border-radius: var(--nx-card-inner-radius);
+}
+
+.nx-expressive-item:first-child {
+  border-top-left-radius: var(--nx-card-radius);
+  border-top-right-radius: var(--nx-card-radius);
+}
+
+.nx-expressive-item:last-child {
+  border-bottom-left-radius: var(--nx-card-radius);
+  border-bottom-right-radius: var(--nx-card-radius);
+}
+
+@media (hover: hover) {
+  .nx-expressive-card:hover,
+  .nx-expressive-item:hover {
+    border-color: color-mix(in srgb, var(--nx-primary) 40%, transparent);
+  }
+}
+
+/* Panel kaca untuk bar / header / nav */
+.nx-glass-bar {
+  background-color: var(--nx-glass);
+  background-image: linear-gradient(180deg, var(--nx-sheen), rgba(255, 255, 255, 0) 60%);
+  backdrop-filter: blur(26px) saturate(1.8);
+  -webkit-backdrop-filter: blur(26px) saturate(1.8);
+  box-shadow: inset 0 1px 0 var(--nx-edge), var(--nx-shadow);
+}
+
+/* ============================================================
+   ANIMATED MESH BACKGROUND (liquid blobs)
+   ============================================================ */
+.nx-mesh {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--nx-bg);
+  transition: background 600ms ease;
+}
+
+.nx-mesh::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 45% at 18% 12%, var(--nx-mesh-1) 0%, transparent 70%),
+    radial-gradient(55% 45% at 85% 30%, var(--nx-mesh-2) 0%, transparent 70%),
+    radial-gradient(60% 50% at 40% 95%, var(--nx-mesh-3) 0%, transparent 70%);
+  opacity: 0.85;
+}
+
+.nx-blob {
+  position: absolute;
+  width: 62vmax;
+  height: 62vmax;
+  max-width: 900px;
+  max-height: 900px;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.55;
+  will-change: transform;
+  animation: nxBlobA 26s ease-in-out infinite alternate;
+}
+.nx-blob.b1 { background: var(--nx-mesh-1); top: -22%; left: -18%; }
+.nx-blob.b2 { background: var(--nx-mesh-2); top: 8%; right: -26%; animation-name: nxBlobB; animation-duration: 32s; }
+.nx-blob.b3 { background: var(--nx-mesh-3); bottom: -26%; left: 8%; animation-name: nxBlobC; animation-duration: 38s; }
+.nx-blob.b4 { background: var(--nx-primary); bottom: 4%; right: -14%; width: 38vmax; height: 38vmax; opacity: 0.22; animation-name: nxBlobA; animation-duration: 44s; }
+
+/* kilau tipis ala "swirl" kaca */
+.nx-mesh::after {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  background: conic-gradient(from 210deg at 60% 40%, transparent 0deg, rgba(255, 255, 255, 0.16) 60deg, transparent 130deg, rgba(255, 255, 255, 0.1) 230deg, transparent 300deg);
+  filter: blur(40px);
+  animation: nxSwirl 60s linear infinite;
+}
+
+html[data-nx-animbg='off'] .nx-blob,
+html[data-nx-animbg='off'] .nx-mesh::after {
+  animation: none;
+}
+
+@keyframes nxBlobA { 0% { transform: translate3d(0, 0, 0) scale(1); } 100% { transform: translate3d(14vw, 10vh, 0) scale(1.18); } }
+@keyframes nxBlobB { 0% { transform: translate3d(0, 0, 0) scale(1.1); } 100% { transform: translate3d(-16vw, 14vh, 0) scale(0.92); } }
+@keyframes nxBlobC { 0% { transform: translate3d(0, 0, 0) scale(0.95); } 100% { transform: translate3d(12vw, -16vh, 0) scale(1.2); } }
+@keyframes nxSwirl { to { transform: rotate(360deg); } }
+
+/* ============================================================
+   PREMIUM MOTION
+   ============================================================ */
+@keyframes nxPageIn {
+  from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.985); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes nxFadeUp {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes nxPop {
+  0% { opacity: 0; transform: scale(0.88); }
+  60% { opacity: 1; transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+@keyframes nxSheetUp {
+  from { opacity: 0; transform: translate3d(0, 40px, 0) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes nxToast {
+  0% { opacity: 0; transform: translate(-50%, 24px) scale(0.9); }
+  100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+@keyframes nxGlowPulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--nx-primary) 40%, transparent); }
+  50% { box-shadow: 0 0 0 10px transparent; }
+}
+
+.nx-page-enter { animation: nxPageIn 520ms var(--nx-ease-out) both; }
+.nx-pop { animation: nxPop 420ms var(--nx-ease-spring) both; }
+.nx-toast-in { animation: nxToast 420ms var(--nx-ease-spring) both; }
+
+/* Masuk bertahap (stagger) untuk anak langsung */
+.nx-stagger > * { animation: nxFadeUp 560ms var(--nx-ease-out) both; }
+.nx-stagger > *:nth-child(1) { animation-delay: 30ms; }
+.nx-stagger > *:nth-child(2) { animation-delay: 80ms; }
+.nx-stagger > *:nth-child(3) { animation-delay: 130ms; }
+.nx-stagger > *:nth-child(4) { animation-delay: 180ms; }
+.nx-stagger > *:nth-child(5) { animation-delay: 230ms; }
+.nx-stagger > *:nth-child(6) { animation-delay: 280ms; }
+.nx-stagger > *:nth-child(n + 7) { animation-delay: 330ms; }
+
+/* Kartu & item bertumpuk otomatis masuk berurutan */
+.nx-expressive-stack > .nx-expressive-item,
+main .nx-expressive-card {
+  animation: nxFadeUp 560ms var(--nx-ease-out) both;
+}
+.nx-expressive-stack > .nx-expressive-item:nth-child(2) { animation-delay: 60ms; }
+.nx-expressive-stack > .nx-expressive-item:nth-child(3) { animation-delay: 110ms; }
+.nx-expressive-stack > .nx-expressive-item:nth-child(4) { animation-delay: 160ms; }
+.nx-expressive-stack > .nx-expressive-item:nth-child(n + 5) { animation-delay: 210ms; }
+
+/* Tekan = mengempis kenyal (spring) pada semua tombol & elemen interaktif */
+button,
+[role='button'],
+a {
+  transition:
+    transform 240ms var(--nx-ease-spring),
+    background-color 200ms ease,
+    color 200ms ease,
+    border-color 200ms ease,
+    opacity 200ms ease,
+    box-shadow 240ms var(--nx-ease-out);
+}
+button:not(:disabled):active,
+[role='button']:active {
+  transform: scale(0.94);
+  transition-duration: 90ms;
+}
+
+/* Thumbnail galeri: zoom halus + muncul */
+img,
+video {
+  transition: opacity 400ms ease, transform 500ms var(--nx-ease-out), filter 400ms ease;
+}
+main img { animation: nxPop 480ms var(--nx-ease-out) both; }
+
+/* Overlay / modal / sheet ala fixed inset */
+.fixed.inset-0 { animation: nxFade 240ms ease both; }
+@keyframes nxFade { from { opacity: 0; } to { opacity: 1; } }
+.fixed.inset-0 > [class*='rounded-t'],
+.fixed.inset-0 > [role='dialog'],
+.fixed.inset-0 [role='dialog'] {
+  animation: nxSheetUp 420ms var(--nx-ease-out) both;
+}
+
+/* ============================================================
+   FLOATING LIQUID NAV (pill ala screenshot)
+   ============================================================ */
+.nx-nav {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  max-width: 460px;
+  margin: 0 auto;
+  height: 68px;
+  z-index: 30;
+  border-radius: 999px;
+  border: 1px solid var(--nx-border);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 6px;
+  animation: nxNavIn 700ms var(--nx-ease-spring) 200ms both;
+}
+@keyframes nxNavIn {
+  from { opacity: 0; transform: translate3d(0, 70px, 0) scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+.nx-nav-indicator {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 6px;
+  width: calc((100% - 12px) / 4);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.75), color-mix(in srgb, var(--nx-primary-container) 80%, white));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 6px 18px -6px color-mix(in srgb, var(--nx-primary) 55%, transparent);
+  transition: transform 520ms var(--nx-ease-spring);
+  z-index: 0;
+}
+.dark .nx-nav-indicator {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), color-mix(in srgb, var(--nx-primary-container) 90%, transparent));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 6px 18px -6px color-mix(in srgb, var(--nx-primary) 60%, transparent);
+}
+.nx-nav-item { position: relative; z-index: 1; }
+.nx-nav-item svg { transition: transform 420ms var(--nx-ease-spring); }
+.nx-nav-item[data-active='true'] svg { transform: translateY(-1px) scale(1.18); }
+
+/* FAB glow */
+.nx-fab-glow { animation: nxGlowPulse 2.6s ease-in-out infinite; }
+
+/* Smooth Skeleton Shimmer */
+@keyframes nxShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.nx-shimmer {
+  background: linear-gradient(90deg, var(--nx-surface-variant) 25%, rgba(255, 255, 255, 0.45) 50%, var(--nx-surface-variant) 75%);
+  background-size: 200% 100%;
+  animation: nxShimmer 1.35s ease-in-out infinite;
+}
+
+/* Scrollbar & util */
+.nx-no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.nx-no-scrollbar::-webkit-scrollbar { display: none; }
+main { scroll-behavior: smooth; overscroll-behavior: contain; }
+::selection { background: color-mix(in srgb, var(--nx-primary) 30%, transparent); }
+
+/* ============================================================
+   TINGKAT GERAK: calm = tanpa blob & stagger, off = tanpa animasi
+   ============================================================ */
+html[data-nx-motion='calm'] .nx-blob,
+html[data-nx-motion='calm'] .nx-mesh::after { animation: none; }
+html[data-nx-motion='calm'] .nx-stagger > *,
+html[data-nx-motion='calm'] .nx-expressive-stack > .nx-expressive-item,
+html[data-nx-motion='calm'] main .nx-expressive-card,
+html[data-nx-motion='calm'] main img { animation: none; }
+html[data-nx-motion='calm'] .nx-page-enter { animation-duration: 200ms; }
+
+html[data-nx-motion='off'] *,
+html[data-nx-motion='off'] *::before,
+html[data-nx-motion='off'] *::after {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
